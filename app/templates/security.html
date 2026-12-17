@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero" style="padding-bottom:36px;">
+  <div class="container">
+    <div class="hero-center">
+      <span class="hero-pill"><span class="pill-dot"></span> Zero-Retention Security Architecture</span>
+      <h1 class="hero-h1">{{ 'Bảo mật Tài chính Chuẩn Doanh nghiệp' if lang == 'vi' else 'Bank-Grade Privacy & Zero-Retention Security' }}</h1>
+      <p class="hero-sub">
+        {{ 'Sao kê ngân hàng là dữ liệu nhạy cảm nhất của doanh nghiệp. ExactStmt được thiết kế theo nguyên tắc không lưu giữ file gốc để kế toán và CFO an tâm tuyệt đối.' if lang == 'vi' else 'Bank statements are among your most sensitive records. ExactStmt is engineered from the ground up with zero-retention processing so accountants and CFOs stay compliant.' }}
+      </p>
+    </div>
+
+    <div class="features-grid" style="margin-top:26px;">
+      <div class="feat-card">
+        <div class="feat-icon">⏱️</div>
+        <h3>{{ 'Tự động xóa sau 15 phút' if lang == 'vi' else '15-Minute Automatic Purge' }}</h3>
+        <p>{{ 'Worker bảo mật chạy định kỳ tự động xóa sạch toàn bộ dữ liệu giao dịch và file tạm khỏi máy chủ sau 15 phút.' if lang == 'vi' else 'An automated background privacy worker permanently wipes extracted transaction payloads and temp files 15 minutes after conversion.' }}</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🗑️</div>
+        <h3>{{ 'Nút Xóa vĩnh viễn 1-Click' if lang == 'vi' else 'Instant 1-Click Data Purge' }}</h3>
+        <p>{{ 'Ngay sau khi tải xong file Excel/MISA, bạn có thể bấm "Xóa ngay khỏi server" để xóa toàn bộ dữ liệu tức thì.' if lang == 'vi' else 'As soon as you download your Excel or CSV file, click "Purge Data Now" to erase every row immediately.' }}</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔑</div>
+        <h3>{{ 'Giải mã PDF mật khẩu trong RAM' if lang == 'vi' else 'In-Memory Encrypted PDF Unlock' }}</h3>
+        <p>{{ 'Mật khẩu mở file sao kê chỉ dùng tạm trong bộ nhớ RAM để đọc trang, tuyệt đối không ghi xuống ổ cứng hay database.' if lang == 'vi' else 'Passwords for encrypted bank PDFs are decrypted strictly in volatile memory and are never logged or persisted to disk.' }}</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🚫</div>
+        <h3>{{ 'Không huấn luyện AI từ dữ liệu khách' if lang == 'vi' else 'Zero AI Model Training' }}</h3>
+        <p>{{ '90% sao kê PDF điện tử xử lý cục bộ bằng thuật toán Python không gửi ra ngoài; bản scan dùng API thương mại không lưu train.' if lang == 'vi' else 'Digital statements parse locally via deterministic Python rules without leaving your server; optional AI OCR uses zero-training API tiers.' }}</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🛡️</div>
+        <h3>{{ 'Mã hóa đường truyền TLS & bcrypt' if lang == 'vi' else 'TLS Encryption & bcrypt Auth' }}</h3>
+        <p>{{ 'Toàn bộ kết nối truyền tải được mã hóa HTTPS/TLS, mật khẩu tài khoản băm chuẩn bcrypt và phiên đăng nhập bảo vệ bằng HttpOnly JWT.' if lang == 'vi' else 'All transfers use TLS encryption, account passwords are salted bcrypt hashes, and sessions run over HttpOnly signed JWT cookies.' }}</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📋</div>
+        <h3>{{ 'Nhật ký kiểm toán minh bạch' if lang == 'vi' else 'Reconciliation Audit Trail' }}</h3>
+        <p>{{ 'Mỗi file Excel xuất ra đều đi kèm Sheet "Audit Log" ghi rõ tỷ lệ khớp số dư, công cụ xử lý và thời gian đối soát.' if lang == 'vi' else 'Every exported Excel workbook includes an Audit Log sheet recording parser engine, row verification score, and timestamp.' }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

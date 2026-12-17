@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="dash-header">
+      <div>
+        <h1>⚙️ Owner Admin Console — {{ brand }}</h1>
+        <p class="muted">Quản trị doanh thu, cấu hình Gemini OCR, cổng thanh toán Lemon Squeezy / VietQR và mở rộng trang SEO ngân hàng.</p>
+      </div>
+    </div>
+
+    <div class="wb-kpis" style="margin-bottom:22px;">
+      <div class="wb-kpi"><span>Tổng người dùng</span><strong class="num">{{ metrics.total_users }}</strong></div>
+      <div class="wb-kpi kpi-in"><span>Khách trả phí</span><strong class="num">{{ metrics.paid_users }}</strong></div>
+      <div class="wb-kpi"><span>Tổng trang đã xử lý</span><strong class="num">{{ metrics.total_pages_processed }}</strong></div>
+      <div class="wb-kpi kpi-in"><span>Doanh thu USD</span><strong class="num">${{ metrics.revenue_usd }}</strong></div>
+      <div class="wb-kpi kpi-in"><span>Doanh thu VNĐ</span><strong class="num">{{ "{:,}".format(metrics.revenue_vnd).replace(",", ".") }}đ</strong></div>
+    </div>
+
+    <div class="two-col-info">
+      <!-- LIVE SYSTEM SETTINGS -->
+      <div class="panel-box">
+        <h3>1. Cấu hình Thương hiệu, AI OCR &amp; Thanh toán (.env)</h3>
+        <form id="adminSettingsForm" class="stack-form" style="margin-top:12px;">
+          <div class="two-field">
+            <label>Tên thương hiệu<input id="admBrand" class="input" value="{{ sys.brand_name }}" /></label>
+            <label>URL Tên miền chính<input id="admSiteUrl" class="input" value="{{ sys.site_url }}" /></label>
+          </div>
+          <div class="two-field">
+            <label>Gemini API Key (Bật OCR PDF Scan)<input id="admGeminiKey" type="password" class="input" placeholder="AIzaSy... (bỏ trống nếu giữ nguyên)" /></label>
+            <label>Gemini Model<input id="admGeminiModel" class="input" value="{{ sys.gemini_model }}" /></label>
+          </div>
+          <div class="two-field">
+            <label>Lemon Squeezy Starter Checkout URL<input id="admLsStarter" class="input" placeholder="https://store.lemonsqueezy.com/buy/..." /></label>
+            <label>Lemon Squeezy Pro Checkout URL<input id="admLsPro" class="input" placeholder="https://store.lemonsqueezy.com/buy/..." /></label>
+          </div>
+          <label>Lemon Squeezy Webhook Secret<input id="admLsSecret" type="password" class="input" placeholder="Signing secret..." /></label>
+          <div class="two-field">
+            <label>VietQR Bank BIN (vd: 970422 = MB)<input id="admQrBin" class="input" value="{{ sys.vietqr_bank_bin }}" /></label>
+            <label>Tên ngân hàng nhận tiền<input id="admQrBank" class="input" value="{{ sys.vietqr_bank_name }}" /></label>
+          </div>
+          <div class="two-field">
+            <label>Số tài khoản VietQR<input id="admQrAcc" class="input" value="{{ sys.vietqr_account_no }}" /></label>
+            <label>Tên chủ tài khoản<input id="admQrName" class="input" value="{{ sys.vietqr_account_name }}" /></label>
+          </div>
+          <label>VietQR Webhook Secret (SePay / PayOS)<input id="admQrSecret" type="password" class="input" placeholder="API Key xác thực webhook..." /></label>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button type="submit" class="btn btn-primary btn-sm">💾 Lưu cấu hình hệ thống</button>
+            <span id="admSaveMsg" class="text-green" style="font-size:13px;font-weight:600;"></span>
+          </div>
+        </form>
+      </div>
+
+      <!-- ADD NEW PROGRAMMATIC SEO BANK PAGE -->
+      <div class="panel-box">
+        <h3>2. Thêm Trang Programmatic SEO Ngân hàng mới ({{ banks|length }} trang hiện có)</h3>
+        <p class="muted" style="margin-bottom:10px;">Thêm 1 ngân hàng là hệ thống tự sinh ngay trang `/convert/{slug}-pdf-to-excel` + cập nhật `/sitemap.xml`.</p>
+        <form id="addBankForm" class="stack-form">
+          <div class="two-field">
+            <label>Slug URL (vd: shinhan-bank)<input id="nbSlug" class="input" required placeholder="shinhan-bank" /></label>
+            <label>Tên ngân hàng<input id="nbName" class="input" required placeholder="Shinhan Bank" /></label>
+          </div>
+          <div class="two-field">
+            <label>Quốc gia<input id="nbCountry" class="input" value="Vietnam" /></label>
+            <label>Tiền tệ<input id="nbCur" class="input" value="VND" /></label>
+          </div>
+          <label>Mô tả đặc thù (EN)<input id="nbQuirkEn" class="input" placeholder="Converts Shinhan Bank PDF statements into clean Excel..." /></label>
+          <label>Mô tả đặc thù (VI)<input id="nbQuirkVi" class="input" placeholder="Chuyển đổi sao kê Shinhan Bank sang Excel & MISA chuẩn 100%..." /></label>
+          <button type="submit" class="btn btn-emerald btn-sm">+ Tạo trang pSEO ngay</button>
+        </form>
+
+        <div style="margin-top:18px;border-top:1px solid #e2e8f0;padding-top:14px;">
+          <h4>Webhook Endpoints để gắn vào cổng thanh toán</h4>
+          <div class="code-box" style="margin-top:6px;"><code>POST {{ site_url }}/api/webhooks/lemonsqueezy</code></div>
+          <div class="code-box" style="margin-top:6px;"><code>POST {{ site_url }}/api/webhooks/vietqr</code></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENT ORDERS & USERS -->
+    <div class="panel-box" style="margin-top:20px;">
+      <h3>3. Đơn hàng thanh toán gần nhất</h3>
+      <div class="table-scroll" style="margin-top:10px;">
+        <table class="fin-table">
+          <thead>
+            <tr><th>Mã đơn</th><th>User ID</th><th>Cổng</th><th>Gói</th><th>Số tiền</th><th>Trang cộng</th><th>Trạng thái</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% if not orders %}
+              <tr><td colspan="8" class="empty-cell">Chưa có đơn hàng nào.</td></tr>
+            {% else %}
+              {% for o in orders %}
+                <tr>
+                  <td><code>{{ o.order_code }}</code></td>
+                  <td>#{{ o.user_id }}</td>
+                  <td>{{ o.provider }}</td>
+                  <td><strong>{{ o.plan_id|upper }}</strong></td>
+                  <td class="num">{{ o.amount }} {{ o.currency }}</td>
+                  <td class="num">+{{ o.pages_to_add }}</td>
+                  <td><span class="recon-badge {{ 'recon-ok' if o.status == 'paid' else 'recon-warn' }}">{{ o.status }}</span></td>
+                  <td>
+                    {% if o.status != 'paid' %}
+                      <button class="btn btn-primary btn-xs mark-paid-btn" data-code="{{ o.order_code }}">Xác nhận đã thu</button>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel-box" style="margin-top:20px;">
+      <h3>4. Quản lý Người dùng &amp; Cấp trang</h3>
+      <div class="table-scroll" style="margin-top:10px;">
+        <table class="fin-table">
+          <thead>
+            <tr><th>ID</th><th>Email</th><th>Tên</th><th>Gói</th><th>Trang còn lại</th><th>Ngày tạo</th><th>Thao tác nhanh</th></tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td>#{{ u.id }}</td>
+                <td><strong>{{ u.email }}</strong></td>
+                <td>{{ u.full_name }}</td>
+                <td>{{ u.plan|upper }}</td>
+                <td class="num">{{ u.credits_remaining }}</td>
+                <td>{{ u.created_at }}</td>
+                <td>
+                  <button class="btn btn-outline btn-xs grant-btn" data-uid="{{ u.id }}" data-pages="100">+100 trang</button>
+                  <button class="btn btn-emerald btn-xs grant-btn" data-uid="{{ u.id }}" data-pages="400" data-plan="starter">Lên Starter</button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("adminSettingsForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const body = {
+      brand_name: document.getElementById("admBrand").value.trim(),
+      site_url: document.getElementById("admSiteUrl").value.trim(),
+      gemini_model: document.getElementById("admGeminiModel").value.trim(),
+      vietqr_bank_bin: document.getElementById("admQrBin").value.trim(),
+      vietqr_bank_name: document.getElementById("admQrBank").value.trim(),
+      vietqr_account_no: document.getElementById("admQrAcc").value.trim(),
+      vietqr_account_name: document.getElementById("admQrName").value.trim(),
+    };
+    const optionalFields = [
+      ["admGeminiKey", "gemini_api_key"],
+      ["admLsStarter", "lemonsqueezy_starter_url"],
+      ["admLsPro", "lemonsqueezy_pro_url"],
+      ["admLsSecret", "lemonsqueezy_webhook_secret"],
+      ["admQrSecret", "vietqr_webhook_secret"],
+    ];
+    optionalFields.forEach(([id, key]) => {
+      const v = document.getElementById(id).value.trim();
+      if (v) body[key] = v;
+    });
+    const res = await fetch("/api/admin/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) document.getElementById("admSaveMsg").textContent = "✅ Đã lưu cấu hình vào .env!";
+  });
+
+  document.getElementById("addBankForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const res = await fetch("/api/admin/banks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        slug: document.getElementById("nbSlug").value.trim(),
+        name: document.getElementById("nbName").value.trim(),
+        country: document.getElementById("nbCountry").value.trim(),
+        currency: document.getElementById("nbCur").value.trim(),
+        quirk_en: document.getElementById("nbQuirkEn").value.trim(),
+        quirk_vi: document.getElementById("nbQuirkVi").value.trim(),
+      }),
+    });
+    if (res.ok) window.location.reload();
+  });
+
+  document.querySelectorAll(".mark-paid-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await fetch(`/api/admin/orders/${btn.dataset.code}/mark-paid`, { method: "POST" });
+      window.location.reload();
+    });
+  });
+
+  document.querySelectorAll(".grant-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await fetch(`/api/admin/users/${btn.dataset.uid}/credits`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          delta_pages: Number(btn.dataset.pages),
+          plan_id: btn.dataset.plan || null,
+        }),
+      });
+      window.location.reload();
+    });
+  });
+</script>
+{% endblock %}

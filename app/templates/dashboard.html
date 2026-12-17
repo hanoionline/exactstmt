@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="dash-header">
+      <div>
+        <h1>{{ 'Tài khoản & Lịch sử Chuyển đổi' if lang == 'vi' else 'Account Dashboard' }}</h1>
+        <p class="muted">{{ user.full_name }} ({{ user.email }})</p>
+      </div>
+      <div class="dash-header-actions">
+        <a href="{{ '/vi' if lang == 'vi' else '/' }}" class="btn btn-primary btn-sm">+ {{ 'Chuyển đổi file mới' if lang == 'vi' else 'Convert New PDF' }}</a>
+        <a href="/pricing?lang={{ lang }}" class="btn btn-outline btn-sm">⚡ {{ 'Mua thêm trang' if lang == 'vi' else 'Upgrade Plan' }}</a>
+      </div>
+    </div>
+
+    <div class="dash-kpis">
+      <div class="wb-kpi">
+        <span>{{ 'Gói hiện tại' if lang == 'vi' else 'Active Plan' }}</span>
+        <strong>{{ user.plan|upper }}</strong>
+      </div>
+      <div class="wb-kpi kpi-in">
+        <span>{{ 'Số trang còn lại' if lang == 'vi' else 'Pages Remaining' }}</span>
+        <strong class="num">{{ user.credits_remaining }}</strong>
+      </div>
+      <div class="wb-kpi">
+        <span>{{ 'Tổng lượt chuyển đổi' if lang == 'vi' else 'Total Conversions' }}</span>
+        <strong class="num">{{ conversions|length }}</strong>
+      </div>
+    </div>
+
+    <!-- RECENT CONVERSIONS -->
+    <div class="panel-box" style="margin-top:20px;">
+      <h3>{{ 'Lịch sử chuyển đổi gần đây' if lang == 'vi' else 'Recent Conversions' }}</h3>
+      <p class="muted" style="margin-bottom:12px;">{{ 'Vì lý do bảo mật, dữ liệu chi tiết tự động xóa sau 15 phút (nhưng lịch sử kiểm toán vẫn được lưu).' if lang == 'vi' else 'For privacy compliance, transaction payloads auto-purge after 15 minutes.' }}</p>
+      <div class="table-scroll">
+        <table class="fin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>{{ 'Ngân hàng' if lang == 'vi' else 'Bank' }}</th>
+              <th>{{ 'File gốc' if lang == 'vi' else 'Source Files' }}</th>
+              <th>{{ 'Trang' if lang == 'vi' else 'Pages' }}</th>
+              <th>{{ 'Khớp số dư' if lang == 'vi' else 'Balance Score' }}</th>
+              <th>{{ 'Thời gian' if lang == 'vi' else 'Created' }}</th>
+              <th>{{ 'Thao tác' if lang == 'vi' else 'Actions' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if not conversions %}
+              <tr><td colspan="7" class="empty-cell">{{ 'Bạn chưa chuyển đổi file nào.' if lang == 'vi' else 'No conversions yet.' }}</td></tr>
+            {% else %}
+              {% for c in conversions %}
+                <tr>
+                  <td><code>{{ c.id }}</code></td>
+                  <td><strong>{{ c.bank_name }}</strong> ({{ c.currency }})</td>
+                  <td>{{ c.filenames|join(', ') }}</td>
+                  <td class="num">{{ c.pages_count }}</td>
+                  <td>
+                    <span class="recon-badge {{ 'recon-ok' if c.mismatched_rows == 0 else 'recon-warn' }}">
+                      {{ c.reconciliation_score }}%
+                    </span>
+                  </td>
+                  <td>{{ c.created_at }}</td>
+                  <td>
+                    {% if c.purged %}
+                      <span class="muted">🔒 {{ 'Đã xóa bảo mật' if lang == 'vi' else 'Purged' }}</span>
+                    {% else %}
+                      <a class="btn btn-outline btn-xs" href="/api/conversions/{{ c.id }}/export?format=xlsx">Excel</a>
+                      <a class="btn btn-outline btn-xs" href="/api/conversions/{{ c.id }}/export?format=misa">MISA</a>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DEVELOPER API KEY (PRO) -->
+    <div class="panel-box" style="margin-top:20px;">
+      <div class="dash-header" style="margin-bottom:10px;">
+        <div>
+          <h3>REST API Key (Pro Business)</h3>
+          <p class="muted">{{ 'Tích hợp trực tiếp endpoint POST /api/v1/convert vào phần mềm kế toán hoặc ERP.' if lang == 'vi' else 'Automate statement conversion directly from your accounting stack via POST /api/v1/convert.' }}</p>
+        </div>
+        <button id="regenKeyBtn" class="btn btn-outline btn-xs">{{ 'Tạo lại Key' if lang == 'vi' else 'Regenerate Key' }}</button>
+      </div>
+      <div class="code-box">
+        <code id="userApiKey">{{ user.api_key }}</code>
+      </div>
+      <pre class="code-pre">curl -X POST {{ site_url }}/api/v1/convert \
+  -H "Authorization: Bearer {{ user.api_key }}" \
+  -F "file=@statement.pdf"</pre>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("regenKeyBtn").addEventListener("click", async () => {
+    const res = await fetch("/api/auth/regenerate-key", { method: "POST" });
+    const data = await res.json();
+    if (data.ok) {
+      document.getElementById("userApiKey").textContent = data.api_key;
+      alert("API key updated!");
+    }
+  });
+</script>
+{% endblock %}

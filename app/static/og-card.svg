@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1221"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="80" y="76" width="68" height="68" rx="16" fill="#2563eb"/>
+  <path d="M98 95h26v6H105v8h16v6h-16v9h19v6H98V95z" fill="#fff"/>
+  <circle cx="132" cy="126" r="10" fill="#10b981"/>
+  <text x="168" y="124" font-family="Inter,Arial,sans-serif" font-size="40" font-weight="800" fill="#ffffff">ExactStmt.com</text>
+  <text x="80" y="255" font-family="Inter,Arial,sans-serif" font-size="60" font-weight="800" fill="#ffffff">PDF Bank Statements to</text>
+  <text x="80" y="330" font-family="Inter,Arial,sans-serif" font-size="60" font-weight="800" fill="#38bdf8">100% Balance-Verified Excel</text>
+  <text x="80" y="405" font-family="Inter,Arial,sans-serif" font-size="28" fill="#cbd5e1">Hybrid PDF + AI Vision OCR • 50+ Global &amp; Vietnam Banks • Excel, QuickBooks, Xero &amp; MISA</text>
+  <rect x="80" y="468" width="280" height="58" rx="29" fill="#059669"/>
+  <text x="112" y="506" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#ffffff">✓ Zero-Retention 15m</text>
+  <rect x="385" y="468" width="320" height="58" rx="29" fill="#2563eb"/>
+  <text x="418" y="506" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#ffffff">Bulk Merge 12 Months</text>
+</svg>

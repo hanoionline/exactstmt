@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h1>{{ 'Danh bạ ' ~ total_banks_count ~ '+ Ngân hàng Hỗ trợ' if lang == 'vi' else 'Supported Banks Directory (' ~ total_banks_count ~ '+ Institutions)' }}</h1>
+      <p class="muted">{{ 'Chọn ngân hàng của bạn để mở công cụ chuyển đổi PDF sang Excel đã tối ưu sẵn định dạng cột & tiền tệ.' if lang == 'vi' else 'Select your bank below for dedicated layout parsing, currency normalization, and balance verification.' }}</p>
+      <div style="max-width:440px;margin:16px auto 0;">
+        <input id="bankDirSearch" type="search" class="input" placeholder="{{ 'Tìm nhanh tên ngân hàng (vd: Vietcombank, Chase, HSBC)...' if lang == 'vi' else 'Filter banks (e.g., Chase, Vietcombank, HSBC, DBS)...' }}" />
+      </div>
+    </div>
+
+    {% for country, items in banks_by_country.items() %}
+      <div class="country-block" data-country="{{ country }}">
+        <h2 class="country-heading">{{ country }} <span class="muted">({{ items|length }})</span></h2>
+        <div class="bank-grid">
+          {% for b in items %}
+            <a class="bank-card bank-dir-item" data-search="{{ (b.name ~ ' ' ~ b.country ~ ' ' ~ b.currency)|lower }}" href="/convert/{{ b.slug }}-{{ 'pdf-sang-excel' if lang == 'vi' and b.country == 'Vietnam' else 'pdf-to-excel' }}">
+              <div class="bank-card-top">
+                <strong>{{ b.name }}</strong>
+                <span class="bank-cur">{{ b.currency }}</span>
+              </div>
+              <span class="muted">{{ b.date_format }} • PDF → Excel / CSV</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const input = document.getElementById("bankDirSearch");
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll(".bank-dir-item").forEach((el) => {
+      el.style.display = !q || el.dataset.search.includes(q) ? "" : "none";
+    });
+  });
+</script>
+{% endblock %}

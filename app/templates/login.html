@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="auth-card">
+      <h1 id="authHeading">{{ 'Tạo tài khoản miễn phí' if mode == 'register' and lang == 'vi' else ('Create Free Account' if mode == 'register' else ('Đăng nhập' if lang == 'vi' else 'Sign In')) }}</h1>
+      <p class="muted" style="margin-bottom:18px;">
+        {{ 'Nhận ngay 10 trang chuyển đổi miễn phí mỗi tháng & lưu lịch sử 7 ngày.' if lang == 'vi' else 'Get 10 free statement pages every month plus conversion history.' }}
+      </p>
+
+      <form id="authForm" class="stack-form">
+        {% if mode == 'register' %}
+          <label>
+            {{ 'Họ và tên' if lang == 'vi' else 'Full Name' }}
+            <input id="authName" class="input" placeholder="Nguyen Van A" />
+          </label>
+        {% endif %}
+        <label>
+          Email
+          <input id="authEmail" type="email" class="input" required placeholder="you@company.com" />
+        </label>
+        <label>
+          {{ 'Mật khẩu' if lang == 'vi' else 'Password' }}
+          <input id="authPassword" type="password" class="input" required minlength="6" placeholder="••••••••" />
+        </label>
+        <div id="authErr" class="error-text hidden"></div>
+        <button type="submit" class="btn btn-primary full-w">
+          {{ 'Đăng ký miễn phí' if mode == 'register' and lang == 'vi' else ('Create Account' if mode == 'register' else ('Đăng nhập' if lang == 'vi' else 'Sign In')) }}
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        {% if mode == 'register' %}
+          {{ 'Đã có tài khoản?' if lang == 'vi' else 'Already have an account?' }}
+          <a href="/login?lang={{ lang }}">{{ 'Đăng nhập' if lang == 'vi' else 'Sign In' }}</a>
+        {% else %}
+          {{ 'Chưa có tài khoản?' if lang == 'vi' else "Don't have an account?" }}
+          <a href="/register?lang={{ lang }}">{{ 'Đăng ký miễn phí' if lang == 'vi' else 'Start Free' }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const authMode = "{{ mode }}";
+  document.getElementById("authForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("authErr");
+    err.classList.add("hidden");
+    const payload = {
+      email: document.getElementById("authEmail").value.trim(),
+      password: document.getElementById("authPassword").value,
+    };
+    const nameEl = document.getElementById("authName");
+    if (nameEl) payload.full_name = nameEl.value.trim();
+
+    const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      err.textContent = data.detail || "Authentication failed";
+      err.classList.remove("hidden");
+      return;
+    }
+    window.location.href = data.user?.is_admin ? "/admin" : "/dashboard";
+  });
+</script>
+{% endblock %}

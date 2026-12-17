@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block schema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "{{ guide.title_vi if lang == 'vi' else guide.title_en }}",
+  "datePublished": "{{ guide.published }}",
+  "author": { "@type": "Organization", "name": "{{ brand }}" },
+  "publisher": { "@type": "Organization", "name": "{{ brand }}" },
+  "description": "{{ guide.summary_vi if lang == 'vi' else guide.summary_en }}"
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="{{ '/vi' if lang == 'vi' else '/' }}">{{ 'Trang chủ' if lang == 'vi' else 'Home' }}</a> /
+      <a href="/guides?lang={{ lang }}">{{ 'Hướng dẫn' if lang == 'vi' else 'Guides' }}</a> /
+      <span>{{ guide.title_vi if lang == 'vi' else guide.title_en }}</span>
+    </div>
+
+    <article class="article-body">
+      <div class="guide-meta">{{ guide.published }} • {{ guide.read_minutes }} {{ 'phút đọc' if lang == 'vi' else 'min read' }}</div>
+      <h1>{{ guide.title_vi if lang == 'vi' else guide.title_en }}</h1>
+      <p class="article-lead">{{ guide.summary_vi if lang == 'vi' else guide.summary_en }}</p>
+
+      {% for heading, text in (guide.sections_vi if lang == 'vi' else guide.sections_en) %}
+        <h2>{{ heading }}</h2>
+        <p>{{ text }}</p>
+      {% endfor %}
+
+      <div class="article-cta-box">
+        <div>
+          <h3>{{ 'Thử chuyển đổi sao kê của bạn miễn phí ngay (3 giây)' if lang == 'vi' else 'Try Converting Your Statement Free (3 Seconds)' }}</h3>
+          <p class="muted">{{ 'Hỗ trợ PDF điện tử, PDF khóa mật khẩu & bản scan — tự động đối soát khớp số dư 100%.' if lang == 'vi' else 'Supports digital, encrypted, and scanned bank statements with 100% mathematical balance verification.' }}</p>
+        </div>
+        <a class="btn btn-primary" href="/convert/{{ guide.related_bank }}-{{ 'pdf-sang-excel' if lang == 'vi' and related_bank_obj and related_bank_obj.country == 'Vietnam' else 'pdf-to-excel' }}">
+          {{ 'Mở công cụ ngay →' if lang == 'vi' else 'Open Converter →' }}
+        </a>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

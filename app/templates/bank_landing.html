@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block schema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "{{ ('Cách chuyển sao kê ' ~ bank.name ~ ' PDF sang Excel chuẩn không lỗi font?') if lang == 'vi' else ('How do I convert a ' ~ bank.name ~ ' PDF bank statement to Excel?') }}",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "{{ bank.quirk_vi if lang == 'vi' else bank.quirk_en }}"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "{{ ('Sao kê ' ~ bank.name ~ ' có bị lưu lại trên máy chủ không?') if lang == 'vi' else ('Is my ' ~ bank.name ~ ' bank statement kept private?') }}",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "{{ 'Không. Toàn bộ sao kê được mã hóa và tự động xóa vĩnh viễn sau 15 phút, hoặc bạn có thể bấm nút Xóa ngay lập tức.' if lang == 'vi' else 'Yes. Uploaded statements are processed securely and automatically purged after 15 minutes, or deleted instantly on click.' }}"
+      }
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ '/vi' if lang == 'vi' else '/' }}">{{ 'Trang chủ' if lang == 'vi' else 'Home' }}</a> /
+      <a href="/banks?lang={{ lang }}">{{ 'Ngân hàng' if lang == 'vi' else 'Banks' }}</a> /
+      <span>{{ bank.name }}</span>
+    </div>
+
+    <div class="hero-center">
+      <span class="hero-pill">
+        <span class="pill-dot"></span>
+        {{ bank.country }} • {{ bank.currency }} • {{ bank.date_format }}
+      </span>
+      <h1 class="hero-h1">
+        {% if lang == 'vi' %}
+          Chuyển Sao Kê {{ bank.name }} PDF sang Excel &amp; MISA
+        {% else %}
+          Convert {{ bank.name }} PDF Bank Statement to Excel &amp; CSV
+        {% endif %}
+      </h1>
+      <p class="hero-sub">{{ bank.quirk_vi if lang == 'vi' else bank.quirk_en }}</p>
+    </div>
+
+    {% include "partials/workbench.html" %}
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container two-col-info">
+    <div class="info-panel">
+      <h2>{{ '3 bước xuất sao kê ' ~ bank.name ~ ' sang Excel' if lang == 'vi' else 'How to Convert ' ~ bank.name ~ ' Statements in 3 Steps' }}</h2>
+      <ol class="step-list">
+        <li>
+          <strong>{{ 'Tải file PDF e-Statement' if lang == 'vi' else 'Download your e-Statement PDF' }}:</strong>
+          {{ 'Đăng nhập Internet Banking hoặc ứng dụng ' ~ bank.name ~ ' để tải sao kê định kỳ dạng PDF (hỗ trợ cả file có mật khẩu).' if lang == 'vi' else 'Log in to ' ~ bank.name ~ ' online banking and download your monthly statement PDF (password-protected PDFs supported).' }}
+        </li>
+        <li>
+          <strong>{{ 'Kéo thả & Kiểm tra khớp số dư' if lang == 'vi' else 'Upload & Auto-Verify Balances' }}:</strong>
+          {{ 'Hệ thống tự động nhận diện định dạng ' ~ bank.currency ~ ' (' ~ bank.date_format ~ '), đối soát khớp số dư từng dòng 100% và phân loại Thu/Chi.' if lang == 'vi' else 'Our hybrid engine parses ' ~ bank.currency ~ ' columns (' ~ bank.date_format ~ '), mathematically reconciles every row, and categorizes cashflow.' }}
+        </li>
+        <li>
+          <strong>{{ 'Xuất Excel / MISA / QuickBooks' if lang == 'vi' else 'Export Accounting-Ready Files' }}:</strong>
+          {{ 'Tải về file Excel 3 sheet có sẵn công thức SUM, CSV UTF-8 hoặc mẫu nhập thẳng phần mềm kế toán MISA / Xero / QuickBooks.' if lang == 'vi' else 'Download a clean 3-sheet Excel workbook with SUM formulas, CSV, QuickBooks Online, Xero, or MISA format.' }}
+        </li>
+      </ol>
+    </div>
+
+    <div class="info-panel">
+      <h2>{{ 'Câu hỏi thường gặp về sao kê ' ~ bank.name if lang == 'vi' else bank.name ~ ' Statement FAQs' }}</h2>
+      <div class="faq-item">
+        <h4>{{ 'Hỗ trợ sao kê có mật khẩu hoặc bản scan không?' if lang == 'vi' else 'Does this work with scanned or password-protected PDFs?' }}</h4>
+        <p>{{ 'Có. Nếu file PDF ' ~ bank.name ~ ' bị khóa, hệ thống sẽ hiện ô nhập mật khẩu an toàn; nếu là bản scan giấy, AI OCR sẽ tự động đọc chuẩn từng dòng.' if lang == 'vi' else 'Yes. Password-protected statements prompt securely in memory, and scanned statements route to our Vision AI OCR layer.' }}</p>
+      </div>
+      <div class="faq-item">
+        <h4>{{ 'Có thể gộp 12 tháng sao kê thành 1 file không?' if lang == 'vi' else 'Can I merge 12 months of statements into one spreadsheet?' }}</h4>
+        <p>{{ 'Có. Gói Starter & Pro hỗ trợ kéo thả tối đa 12 file PDF cùng lúc để gộp theo đúng trình tự thời gian và đối soát xuyên suốt cả năm.' if lang == 'vi' else 'Yes. Starter and Pro plans allow uploading up to 12 monthly PDFs simultaneously into one unified reconciled workbook.' }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h3 style="margin-bottom:16px;">{{ 'Các ngân hàng liên quan' if lang == 'vi' else 'Related Bank Statement Converters' }}</h3>
+    <div class="bank-grid">
+      {% for rb in related_banks %}
+        <a class="bank-card" href="/convert/{{ rb.slug }}-{{ 'pdf-sang-excel' if lang == 'vi' and rb.country == 'Vietnam' else 'pdf-to-excel' }}">
+          <div class="bank-card-top">
+            <strong>{{ rb.name }}</strong>
+            <span class="bank-cur">{{ rb.currency }}</span>
+          </div>
+          <span class="muted">{{ rb.country }} • {{ rb.date_format }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/workbench.js"></script>
+{% endblock %}

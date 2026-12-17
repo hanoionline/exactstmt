@@ -1,0 +1,13 @@
+services:
+  exactstmt:
+    build: .
+    container_name: exactstmt
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./.env:/app/.env
+      - ./data:/app/data
+      - ./tmp_uploads:/app/tmp_uploads

@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block schema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "{{ brand }}",
+  "url": "{{ site_url }}",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "{{ meta_desc }}"
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="hero hero-grid-bg">
+  <div class="container">
+    <div class="hero-center">
+      <span class="hero-pill">
+        <span class="pill-dot"></span>
+        {{ t.hero_badge }}
+      </span>
+      <h1 class="hero-h1">{{ t.hero_title }}</h1>
+      <p class="hero-sub">{{ t.hero_sub }}</p>
+    </div>
+
+    {% include "partials/workbench.html" %}
+
+    <div class="trust-strip">
+      <div class="trust-item">✓ {{ t.trust_1 }}</div>
+      <div class="trust-item">🔒 {{ t.trust_2 }}</div>
+      <div class="trust-item">🏦 {{ total_banks_count }}+ {{ 'Ngân hàng' if lang == 'vi' else 'Banks' }}</div>
+      <div class="trust-item">📊 {{ t.trust_4 }}</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3-STEP HOW IT WORKS -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>{{ 'Quy trình 3 bước chuẩn Kế toán' if lang == 'vi' else 'From Locked Bank PDF to Verified Ledger in 3 Steps' }}</h2>
+      <p class="muted">{{ 'Không cần tạo mẫu phức tạp. Chỉ cần kéo thả file PDF và nhận bảng tính đã đối soát.' if lang == 'vi' else 'Zero template setup. Drop your PDF and get a mathematically reconciled spreadsheet.' }}</p>
+    </div>
+    <div class="steps-3">
+      <div class="step-box">
+        <span class="step-num">01</span>
+        <h3>{{ 'Tải 1 hoặc 12 file PDF' if lang == 'vi' else 'Upload 1 or 12 PDFs' }}</h3>
+        <p>{{ 'Hỗ trợ PDF điện tử, PDF khóa mật khẩu (giải mã trong RAM) và bản scan đóng dấu qua AI OCR.' if lang == 'vi' else 'Supports digital e-statements, password-protected PDFs (in-memory unlock), and scanned paper statements.' }}</p>
+      </div>
+      <div class="step-box">
+        <span class="step-num">02</span>
+        <h3>{{ 'Đối soát Số dư Toán học 100%' if lang == 'vi' else '100% Mathematical Balance Check' }}</h3>
+        <p>{{ 'Hệ thống tự kiểm tra Số dư trước + Thu - Chi = Số dư sau trên từng dòng, tự phân loại Thu/Chi và cho sửa trực tiếp.' if lang == 'vi' else 'Automatically verifies Opening + Credit - Debit = Closing on every row, categorizes entries, and lets you edit inline.' }}</p>
+      </div>
+      <div class="step-box">
+        <span class="step-num">03</span>
+        <h3>{{ 'Xuất Excel / MISA / QuickBooks' if lang == 'vi' else 'Export Accounting-Ready Files' }}</h3>
+        <p>{{ 'Tải file Excel 3 sheet có sẵn công thức SUM/SUMIF, CSV UTF-8, QuickBooks, Xero, MISA hoặc copy dán thẳng vào Google Sheets.' if lang == 'vi' else 'Download a 3-sheet Excel workbook with SUM/SUMIF formulas, UTF-8 CSV, QuickBooks, Xero, or MISA templates.' }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON TABLE: GENERIC PDF TOOLS VS EXACTSTMT -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <h2>{{ 'So sánh Tool chuyển PDF thường vs ExactStmt' if lang == 'vi' else 'Generic PDF Converters vs ExactStmt' }}</h2>
+      <p class="muted">{{ 'Lý do các công ty kế toán và doanh nghiệp ngừng dùng Smallpdf / iLovePDF cho sao kê ngân hàng.' if lang == 'vi' else 'Why accountants stop fighting broken tables from generic PDF tools.' }}</p>
+    </div>
+
+    <div class="compare-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>{{ 'Tiêu chí quan trọng với Kế toán' if lang == 'vi' else 'Accounting Requirement' }}</th>
+            <th>{{ 'Tool PDF chung (Smallpdf, iLovePDF)' if lang == 'vi' else 'Generic PDF Converters' }}</th>
+            <th class="col-exact">✓ ExactStmt.com</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>{{ 'Gộp diễn giải chuyển khoản nhiều dòng' if lang == 'vi' else 'Multi-line description stitching' }}</strong></td>
+            <td class="cmp-no">✕ {{ 'Bị ngắt thành nhiều dòng trống ngày' if lang == 'vi' else 'Splits into broken orphan rows' }}</td>
+            <td class="cmp-yes">✓ {{ 'Tự động gộp gọn vào 1 dòng duy nhất' if lang == 'vi' else 'Cleanly stitched into 1 structured row' }}</td>
+          </tr>
+          <tr>
+            <td><strong>{{ 'Đối soát khớp số dư từng dòng' if lang == 'vi' else 'Row-by-row balance verification' }}</strong></td>
+            <td class="cmp-no">✕ {{ 'Không kiểm tra — sai số không biết' if lang == 'vi' else 'None — silent OCR typos slip through' }}</td>
+            <td class="cmp-yes">✓ {{ 'Kiểm tra toán học 100% + khoanh vàng dòng lệch' if lang == 'vi' else '100% math verification + yellow anomaly alerts' }}</td>
+          </tr>
+          <tr>
+            <td><strong>{{ 'Đọc chuẩn số VN (1.500.000) & Mỹ (1,250.50)' if lang == 'vi' else 'Multi-currency & decimal detection' }}</strong></td>
+            <td class="cmp-no">✕ {{ 'Hay hiểu nhầm thành chuỗi chữ (Text)' if lang == 'vi' else 'Often exports numbers as text strings' }}</td>
+            <td class="cmp-yes">✓ {{ 'Chuẩn số thực kèm công thức SUM/SUMIF sống' if lang == 'vi' else 'True numeric cells with live SUM/SUMIF formulas' }}</td>
+          </tr>
+          <tr>
+            <td><strong>{{ 'Gộp 12 tháng thành 1 file & Xuất MISA / QBO / Xero' if lang == 'vi' else 'Bulk 12-month merge & QBO/Xero/MISA export' }}</strong></td>
+            <td class="cmp-no">✕ {{ 'Phải làm từng file rồi copy-paste tay' if lang == 'vi' else 'Manual copy-paste across 12 spreadsheets' }}</td>
+            <td class="cmp-yes">✓ {{ '1 lần tải lên, xuất đủ 5 định dạng kế toán' if lang == 'vi' else 'Single upload, 5 ready-to-import formats' }}</td>
+          </tr>
+          <tr>
+            <td><strong>{{ 'Bảo mật Zero-Retention (tự xóa sau 15 phút)' if lang == 'vi' else 'Zero-Retention 15-min auto-purge' }}</strong></td>
+            <td class="cmp-no">△ {{ 'Lưu file nhiều giờ / không rõ chính sách' if lang == 'vi' else 'Retains files for hours' }}</td>
+            <td class="cmp-yes">✓ {{ 'Tự xóa sau 15 phút + nút Xóa ngay 1-click' if lang == 'vi' else 'Auto-purge in 15m + instant 1-click purge' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES GRID -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>{{ t.feat_title }}</h2>
+      <p class="muted">{{ 'Thiết kế chuyên biệt để loại bỏ 100% lỗi sai số và tiết kiệm 10+ giờ nhập liệu mỗi tháng.' if lang == 'vi' else 'Engineered specifically to eliminate manual data entry errors and save 10+ hours every close.' }}</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">✓</div>
+        <h3>{{ 'Đối soát khớp số dư toán học' if lang == 'vi' else 'Mathematical Balance Verification' }}</h3>
+        <p>{{ 'Tự động kiểm tra công thức Số dư trước + Thu - Chi = Số dư sau trên từng dòng và khoanh vàng ngay dòng sai lệch.' if lang == 'vi' else 'Automatically verifies Opening + Credit - Debit = Closing on every single row and highlights any anomaly instantly.' }}</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <h3>{{ 'Công nghệ Lai: Bảng hình học + AI OCR' if lang == 'vi' else 'Hybrid Table Engine + Vision OCR' }}</h3>
+        <p>{{ 'PDF điện tử bóc bảng dưới 1 giây bằng pdfplumber; PDF scan chụp ảnh tự động chuyển sang Gemini Vision OCR.' if lang == 'vi' else 'Digital PDFs extract via pdfplumber in <1s; scanned or photographed statements seamlessly route to Vision OCR.' }}</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📚</div>
+        <h3>{{ 'Gộp 12 tháng thành 1 file Excel' if lang == 'vi' else 'Bulk 12-Month Statement Merge' }}</h3>
+        <p>{{ 'Tải cùng lúc cả năm sao kê, tự sắp xếp theo thời gian, tạo sẵn Sheet Tổng hợp với công thức SUM & SUMIF.' if lang == 'vi' else 'Upload an entire fiscal year of PDFs at once, merge chronologically, and export a 3-sheet Excel report.' }}</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🇻🇳</div>
+        <h3>{{ 'Chuẩn Kế toán MISA, QuickBooks & Xero' if lang == 'vi' else 'QuickBooks, Xero & MISA Ready' }}</h3>
+        <p>{{ 'Xuất thẳng định dạng nhập liệu cho MISA Việt Nam, QuickBooks Online, Xero và CSV UTF-8 không lỗi font.' if lang == 'vi' else 'One-click import formats for QuickBooks Online, Xero, Vietnamese MISA accounting, and UTF-8 BOM CSV.' }}</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔒</div>
+        <h3>{{ 'Bảo mật Zero-Retention 15 phút' if lang == 'vi' else 'Zero-Retention Privacy' }}</h3>
+        <p>{{ 'Mở khóa PDF mật khẩu trong RAM, tự động xóa sau 15 phút hoặc bấm xóa ngay lập tức. Xem chi tiết tại /security.' if lang == 'vi' else 'Encrypted PDFs unlock strictly in RAM; all data auto-purges in 15 minutes or on 1-click command.' }}</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔌</div>
+        <h3>{{ 'REST API v1 cho Phần mềm & Công ty Kế toán' if lang == 'vi' else 'Developer REST API v1' }}</h3>
+        <p>{{ 'Tích hợp tự động hóa luồng đọc sao kê trực tiếp vào ERP, phần mềm kế toán nội bộ qua Bearer API Key.' if lang == 'vi' else 'Automate high-volume statement pipelines directly from your ERP or accounting stack via REST API.' }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUPPORTED BANKS -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <h2>{{ 'Hỗ trợ ' ~ total_banks_count ~ '+ Ngân hàng Việt Nam & Quốc tế' if lang == 'vi' else 'Works with ' ~ total_banks_count ~ '+ Global & Regional Banks' }}</h2>
+      <p class="muted">{{ 'Chọn trang chuyển đổi được tối ưu sẵn định dạng cho từng ngân hàng:' if lang == 'vi' else 'Dedicated layout rules & currency parsers for major banks worldwide:' }}</p>
+    </div>
+
+    <div class="bank-grid">
+      {% for b in featured_banks %}
+        <a class="bank-card" href="/convert/{{ b.slug }}-{{ 'pdf-sang-excel' if lang == 'vi' and b.country == 'Vietnam' else 'pdf-to-excel' }}">
+          <div class="bank-card-top">
+            <strong>{{ b.name }}</strong>
+            <span class="bank-cur">{{ b.currency }}</span>
+          </div>
+          <span class="muted">{{ b.country }} • {{ b.date_format }}</span>
+        </a>
+      {% endfor %}
+    </div>
+
+    <div style="text-align:center;margin-top:22px;">
+      <a href="/banks?lang={{ lang }}" class="btn btn-outline">
+        {{ 'Xem toàn bộ ' ~ total_banks_count ~ '+ ngân hàng hỗ trợ →' if lang == 'vi' else 'Browse all ' ~ total_banks_count ~ '+ supported banks →' }}
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED GUIDES (INTERNAL SEO CLUSTER) -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>{{ 'Hướng dẫn & Thủ thuật Kế toán Sao kê' if lang == 'vi' else 'Latest Bookkeeping & Conversion Guides' }}</h2>
+    </div>
+    <div class="features-grid">
+      {% for g in featured_guides %}
+        <a class="guide-card" href="/guides/{{ g.slug }}?lang={{ lang }}">
+          <div class="guide-meta">{{ g.published }} • {{ g.read_minutes }} {{ 'phút đọc' if lang == 'vi' else 'min read' }}</div>
+          <h3>{{ g.title_vi if lang == 'vi' else g.title_en }}</h3>
+          <p>{{ g.summary_vi if lang == 'vi' else g.summary_en }}</p>
+          <span class="guide-cta">{{ 'Đọc ngay →' if lang == 'vi' else 'Read guide →' }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/workbench.js"></script>
+{% endblock %}

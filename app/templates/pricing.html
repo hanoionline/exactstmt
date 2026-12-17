@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h1>{{ t.pricing_title }}</h1>
+      <p class="muted">{{ t.pricing_sub }}</p>
+      <div class="currency-toggle">
+        <button id="curUsdBtn" class="cur-btn {{ 'active' if lang != 'vi' else '' }}">🌍 Global (USD $)</button>
+        <button id="curVndBtn" class="cur-btn {{ 'active' if lang == 'vi' else '' }}">🇻🇳 Việt Nam (VietQR VNĐ)</button>
+      </div>
+    </div>
+
+    <div class="pricing-grid">
+      <!-- FREE -->
+      <div class="price-card">
+        <div class="price-head">
+          <h3>{{ plans.free.name_vi if lang == 'vi' else plans.free.name_en }}</h3>
+          <div class="price-amount"><span class="p-usd">$0</span><span class="p-vnd hidden">0đ</span><small>/mo</small></div>
+          <p class="muted">{{ 'Dùng thử thực tế không cần thẻ tín dụng.' if lang == 'vi' else 'Test real statements with zero credit card.' }}</p>
+        </div>
+        <ul class="price-list">
+          <li>✓ <strong>{{ plans.free.pages }}</strong> {{ 'trang / tháng' if lang == 'vi' else 'pages / month' }}</li>
+          <li>✓ {{ 'Đối soát khớp số dư 100%' if lang == 'vi' else '100% Mathematical Balance Check' }}</li>
+          <li>✓ {{ 'Xuất Excel (.xlsx) & CSV' if lang == 'vi' else 'Excel (.xlsx) & CSV export' }}</li>
+          <li>✓ {{ 'Tự động xóa sau 15 phút' if lang == 'vi' else '15-minute auto-purge privacy' }}</li>
+        </ul>
+        <a href="{{ '/dashboard' if user else '/register?lang=' ~ lang }}" class="btn btn-outline full-w">
+          {{ 'Gói hiện tại' if user and user.plan == 'free' else ('Bắt đầu miễn phí' if lang == 'vi' else 'Start Free') }}
+        </a>
+      </div>
+
+      <!-- STARTER (POPULAR) -->
+      <div class="price-card price-featured">
+        <span class="popular-tag">{{ 'Phổ biến nhất' if lang == 'vi' else 'Most Popular' }}</span>
+        <div class="price-head">
+          <h3>{{ plans.starter.name_vi if lang == 'vi' else plans.starter.name_en }}</h3>
+          <div class="price-amount">
+            <span class="p-usd">${{ plans.starter.price_usd }}</span>
+            <span class="p-vnd hidden">{{ "{:,}".format(plans.starter.price_vnd).replace(",", ".") }}đ</span>
+            <small>/mo</small>
+          </div>
+          <p class="muted">{{ 'Lý tưởng cho kế toán dịch vụ, freelancer & chủ shop.' if lang == 'vi' else 'Ideal for bookkeepers, freelancers & small businesses.' }}</p>
+        </div>
+        <ul class="price-list">
+          <li>✓ <strong>{{ plans.starter.pages }}</strong> {{ 'trang / tháng' if lang == 'vi' else 'pages / month' }}</li>
+          <li>✓ <strong>{{ 'Gộp tối đa 12 tháng thành 1 file' if lang == 'vi' else 'Bulk Merge up to 12 statements' }}</strong></li>
+          <li>✓ {{ 'Đủ 5 định dạng: Excel, CSV, QuickBooks, Xero, MISA' if lang == 'vi' else 'All 5 formats: Excel, CSV, QuickBooks, Xero, MISA' }}</li>
+          <li>✓ {{ 'Hỗ trợ AI OCR cho PDF scan' if lang == 'vi' else 'AI Vision OCR for scanned statements' }}</li>
+        </ul>
+        <button class="btn btn-primary full-w buy-plan-btn" data-plan="starter">
+          {{ 'Nâng cấp Starter ngay' if lang == 'vi' else 'Upgrade to Starter' }}
+        </button>
+      </div>
+
+      <!-- PRO BUSINESS -->
+      <div class="price-card">
+        <div class="price-head">
+          <h3>{{ plans.pro.name_vi if lang == 'vi' else plans.pro.name_en }}</h3>
+          <div class="price-amount">
+            <span class="p-usd">${{ plans.pro.price_usd }}</span>
+            <span class="p-vnd hidden">{{ "{:,}".format(plans.pro.price_vnd).replace(",", ".") }}đ</span>
+            <small>/mo</small>
+          </div>
+          <p class="muted">{{ 'Dành cho công ty kế toán, kiểm toán & tích hợp API.' if lang == 'vi' else 'Built for accounting firms, CFO teams & API automation.' }}</p>
+        </div>
+        <ul class="price-list">
+          <li>✓ <strong>{{ plans.pro.pages }}</strong> {{ 'trang / tháng' if lang == 'vi' else 'pages / month' }}</li>
+          <li>✓ {{ 'Toàn bộ tính năng gói Starter' if lang == 'vi' else 'Everything in Starter' }}</li>
+          <li>✓ <strong>{{ 'Cấp REST API Key (/api/v1/convert)' if lang == 'vi' else 'Developer REST API Key (/api/v1/convert)' }}</strong></li>
+          <li>✓ {{ 'Ưu tiên xử lý PDF Scan độ phân giải cao' if lang == 'vi' else 'Priority High-Accuracy Vision OCR' }}</li>
+        </ul>
+        <button class="btn btn-outline full-w buy-plan-btn" data-plan="pro">
+          {{ 'Nâng cấp Pro Business' if lang == 'vi' else 'Upgrade to Pro Business' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIETQR PAYMENT MODAL -->
+<div id="vietqrModal" class="modal hidden">
+  <div class="modal-backdrop"></div>
+  <div class="modal-card" style="text-align:center;">
+    <h3>🇻🇳 Thanh toán tự động qua VietQR</h3>
+    <p class="muted">Quét mã bằng bất kỳ ứng dụng ngân hàng nào. Hệ thống tự động cộng trang sau 3 giây khi nhận chuyển khoản.</p>
+    <img id="vietqrImg" src="" alt="VietQR" style="width:240px;max-width:100%;border-radius:12px;border:1px solid #e2e8f0;margin:10px auto;display:block;" />
+    <div class="qr-info-box">
+      <div>Ngân hàng: <strong id="qrBank"></strong></div>
+      <div>Số tài khoản: <strong id="qrAcc"></strong></div>
+      <div>Chủ tài khoản: <strong id="qrName"></strong></div>
+      <div>Số tiền: <strong id="qrAmount" class="text-green"></strong></div>
+      <div>Nội dung CK (bắt buộc): <strong id="qrMemo" style="color:#2563eb;"></strong></div>
+    </div>
+    <div id="qrPollStatus" class="muted" style="margin:10px 0;">⏳ Đang chờ xác nhận giao dịch tự động...</div>
+    <button id="closeQrModalBtn" class="btn btn-outline btn-sm">Đóng</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let activeCurrency = "{{ 'vnd' if lang == 'vi' else 'usd' }}";
+  const isLoggedIn = {{ 'true' if user else 'false' }};
+  let pollTimer = null;
+
+  function applyCurrency(cur) {
+    activeCurrency = cur;
+    document.getElementById("curUsdBtn").classList.toggle("active", cur === "usd");
+    document.getElementById("curVndBtn").classList.toggle("active", cur === "vnd");
+    document.querySelectorAll(".p-usd").forEach((e) => e.classList.toggle("hidden", cur !== "usd"));
+    document.querySelectorAll(".p-vnd").forEach((e) => e.classList.toggle("hidden", cur !== "vnd"));
+  }
+  applyCurrency(activeCurrency);
+  document.getElementById("curUsdBtn").addEventListener("click", () => applyCurrency("usd"));
+  document.getElementById("curVndBtn").addEventListener("click", () => applyCurrency("vnd"));
+
+  document.querySelectorAll(".buy-plan-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!isLoggedIn) {
+        window.location.href = "/register?lang={{ lang }}";
+        return;
+      }
+      const planId = btn.dataset.plan;
+      if (activeCurrency === "vnd") {
+        const res = await fetch("/api/billing/vietqr", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ plan_id: planId }),
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.detail || "Lỗi tạo mã VietQR");
+        document.getElementById("vietqrImg").src = data.qr_url;
+        document.getElementById("qrBank").textContent = data.bank_name;
+        document.getElementById("qrAcc").textContent = data.account_no;
+        document.getElementById("qrName").textContent = data.account_name;
+        document.getElementById("qrAmount").textContent = Number(data.order.amount).toLocaleString("vi-VN") + "đ";
+        document.getElementById("qrMemo").textContent = data.transfer_memo;
+        document.getElementById("vietqrModal").classList.remove("hidden");
+
+        clearInterval(pollTimer);
+        pollTimer = setInterval(async () => {
+          const r = await fetch(`/api/billing/orders/${data.order.order_code}`);
+          const d = await r.json();
+          if (d.order && d.order.status === "paid") {
+            clearInterval(pollTimer);
+            document.getElementById("qrPollStatus").innerHTML = "✅ <strong style='color:#059669'>Thanh toán thành công! Đang chuyển về trang Tài khoản...</strong>";
+            setTimeout(() => (window.location.href = "/dashboard"), 1400);
+          }
+        }, 3000);
+      } else {
+        const res = await fetch("/api/billing/lemonsqueezy", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ plan_id: planId }),
+        });
+        const data = await res.json();
+        if (data.configured && data.checkout_url) {
+          window.location.href = data.checkout_url;
+        } else {
+          alert(`Order ${data.order.order_code} created! Configure LEMONSQUEEZY_${planId.toUpperCase()}_URL in /admin to enable live USD card checkout.`);
+        }
+      }
+    });
+  });
+
+  document.getElementById("closeQrModalBtn").addEventListener("click", () => {
+    clearInterval(pollTimer);
+    document.getElementById("vietqrModal").classList.add("hidden");
+  });
+</script>
+{% endblock %}

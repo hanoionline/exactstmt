@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="hero-pill"><span class="pill-dot"></span> {{ 'Kiến thức Kế toán & Sao kê' if lang == 'vi' else 'Bookkeeping & Statement Guides' }}</span>
+      <h1 style="margin-top:12px;">{{ 'Hướng dẫn Chuyển đổi & Đối soát Sao kê Ngân hàng' if lang == 'vi' else 'Bank Statement Conversion & Accounting Guides' }}</h1>
+      <p class="muted">{{ 'Mẹo xử lý lỗi vỡ bảng PDF, đối soát khớp số dư 100%, gộp 12 tháng sao kê và nhập liệu nhanh vào MISA, QuickBooks, Xero.' if lang == 'vi' else 'Practical playbooks for fixing broken PDF tables, verifying running balances, merging 12 months of statements, and importing into QuickBooks, Xero, and MISA.' }}</p>
+    </div>
+
+    <div class="features-grid">
+      {% for g in guides %}
+        <a class="guide-card" href="/guides/{{ g.slug }}?lang={{ lang }}">
+          <div class="guide-meta">{{ g.published }} • {{ g.read_minutes }} {{ 'phút đọc' if lang == 'vi' else 'min read' }}</div>
+          <h3>{{ g.title_vi if lang == 'vi' else g.title_en }}</h3>
+          <p>{{ g.summary_vi if lang == 'vi' else g.summary_en }}</p>
+          <span class="guide-cta">{{ 'Đọc hướng dẫn →' if lang == 'vi' else 'Read guide →' }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

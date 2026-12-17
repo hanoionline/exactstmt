@@ -1,0 +1,161 @@
+<div class="converter-wrap" data-bank-slug="{{ active_bank.slug if active_bank else 'auto' }}" data-lang="{{ lang }}">
+  <div id="dropzone" class="dropzone">
+    <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" multiple hidden />
+    <div class="drop-icon">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+    </div>
+    <h2 class="drop-title">{{ t.drop_title }}</h2>
+    <p class="drop-sub">{{ t.drop_sub }}</p>
+
+    <div class="drop-actions">
+      <button type="button" id="selectFileBtn" class="btn btn-primary btn-lg">{{ t.drop_btn }}</button>
+    </div>
+
+    <div class="drop-options">
+      <label class="checkbox-inline">
+        <input type="checkbox" id="forceAiOcrCheckbox" />
+        <span>{{ 'Ép chạy AI OCR (cho PDF scan / ảnh chụp mờ)' if lang == 'vi' else 'Force AI Vision OCR (for scanned/image PDFs)' }}</span>
+      </label>
+      <span class="quota-hint">
+        {% if user %}
+          {{ 'Số dư hiện tại:' if lang == 'vi' else 'Available quota:' }} <strong>{{ quota.remaining }} {{ 'trang' if lang == 'vi' else 'pages' }}</strong> ({{ user.plan|upper }})
+        {% else %}
+          {{ t.quota_guest }}
+        {% endif %}
+      </span>
+    </div>
+
+    <div class="sample-bar">
+      <span class="sample-label">{{ 'Chưa có sẵn file PDF?' if lang == 'vi' else 'No PDF handy?' }}</span>
+      <button type="button" class="btn-chip sample-btn" data-sample="vietcombank">{{ t.try_sample_vcb }}</button>
+      <button type="button" class="btn-chip sample-btn" data-sample="chase">{{ t.try_sample_chase }}</button>
+    </div>
+
+    <div id="uploadProgress" class="upload-progress hidden">
+      <div class="spinner"></div>
+      <span id="uploadProgressText">{{ 'Đang bóc tách giao dịch & đối soát số dư toán học...' if lang == 'vi' else 'Extracting transactions & verifying running balance math...' }}</span>
+    </div>
+  </div>
+
+  <!-- PASSWORD MODAL FOR ENCRYPTED BANK PDFs -->
+  <div id="pdfPasswordModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <h3>🔒 {{ 'Mở khóa sao kê PDF có mật khẩu' if lang == 'vi' else 'Unlock Password-Protected Statement' }}</h3>
+      <p class="muted">{{ 'File sao kê ngân hàng này có mật khẩu bảo vệ. Nhập mật khẩu để giải mã tạm trong bộ nhớ (không lưu lại).' if lang == 'vi' else 'This PDF statement is password-protected. Enter the password to decrypt in memory (never stored).' }}</p>
+      <form id="pdfPasswordForm">
+        <input id="pdfPasswordInput" type="password" class="input" placeholder="{{ 'Nhập mật khẩu PDF...' if lang == 'vi' else 'Enter PDF password...' }}" required />
+        <div class="modal-actions">
+          <button type="button" id="cancelPwdBtn" class="btn btn-outline">{{ 'Hủy' if lang == 'vi' else 'Cancel' }}</button>
+          <button type="submit" class="btn btn-primary">{{ 'Mở khóa & Chuyển đổi' if lang == 'vi' else 'Unlock & Convert' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE WORKBENCH (SHOWN AFTER EXTRACTION) -->
+  <section id="workbenchSection" class="workbench hidden">
+    <div class="wb-topbar">
+      <div class="wb-meta">
+        <span class="wb-bank-badge" id="wbBankName">Bank Statement</span>
+        <span class="wb-pill" id="wbCurrency">USD</span>
+        <span class="wb-pill" id="wbPages">1 page</span>
+        <span class="wb-pill" id="wbEngine">hybrid</span>
+        <span id="wbReconBadge" class="recon-badge recon-ok">✓ 100% Balance Verified</span>
+      </div>
+      <div class="wb-privacy-actions">
+        <button type="button" id="wbSwapColsBtn" class="btn btn-outline btn-sm" title="{{ 'Đảo chiều cột Thu / Chi' if lang == 'vi' else 'Swap Credit and Debit columns' }}">
+          ⇄ {{ 'Đảo Thu/Chi' if lang == 'vi' else 'Swap Dr/Cr' }}
+        </button>
+        <button type="button" id="wbCopyTableBtn" class="btn btn-outline btn-sm">
+          📋 {{ 'Copy bảng' if lang == 'vi' else 'Copy Table' }}
+        </button>
+        <button type="button" id="wbSaveEditsBtn" class="btn btn-outline btn-sm">
+          💾 {{ 'Tính lại đối soát' if lang == 'vi' else 'Re-Verify Edits' }}
+        </button>
+        <button type="button" id="wbPurgeBtn" class="btn btn-danger-outline btn-sm">
+          🗑️ {{ 'Xóa ngay' if lang == 'vi' else 'Purge Now' }}
+        </button>
+      </div>
+    </div>
+
+    <div id="wbWarningBox" class="alert-warn hidden"></div>
+
+    <div class="wb-kpis">
+      <div class="wb-kpi">
+        <span>{{ 'Số dư đầu kỳ' if lang == 'vi' else 'Opening Balance' }}</span>
+        <strong class="num" id="kpiOpening">—</strong>
+      </div>
+      <div class="wb-kpi kpi-in">
+        <span>{{ 'Tổng tiền vào (+)' if lang == 'vi' else 'Total Inflow (+)' }}</span>
+        <strong class="num" id="kpiCredit">—</strong>
+      </div>
+      <div class="wb-kpi kpi-out">
+        <span>{{ 'Tổng tiền ra (-)' if lang == 'vi' else 'Total Outflow (-)' }}</span>
+        <strong class="num" id="kpiDebit">—</strong>
+      </div>
+      <div class="wb-kpi">
+        <span>{{ 'Dòng tiền ròng' if lang == 'vi' else 'Net Cashflow' }}</span>
+        <strong class="num" id="kpiNet">—</strong>
+      </div>
+      <div class="wb-kpi">
+        <span>{{ 'Số dư cuối kỳ' if lang == 'vi' else 'Closing Balance' }}</span>
+        <strong class="num" id="kpiClosing">—</strong>
+      </div>
+    </div>
+
+    <div class="wb-toolbar">
+      <div class="wb-filters">
+        <input id="wbSearchInput" type="search" class="input input-sm" placeholder="{{ 'Tìm nội dung giao dịch...' if lang == 'vi' else 'Search description...' }}" />
+        <select id="wbCategoryFilter" class="input input-sm">
+          <option value="all">{{ 'Tất cả danh mục' if lang == 'vi' else 'All Categories' }}</option>
+        </select>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="wbMismatchOnly" />
+          <span>{{ 'Chỉ hiện dòng lệch số dư' if lang == 'vi' else 'Mismatches only' }}</span>
+        </label>
+      </div>
+
+      <div class="wb-exports">
+        <a id="expXlsx" class="btn btn-primary btn-sm" href="#">📊 Excel (.xlsx • 3 Sheets)</a>
+        <a id="expCsv" class="btn btn-outline btn-sm" href="#">CSV</a>
+        <a id="expQbo" class="btn btn-outline btn-sm" href="#">QuickBooks</a>
+        <a id="expXero" class="btn btn-outline btn-sm" href="#">Xero</a>
+        <a id="expMisa" class="btn btn-emerald btn-sm" href="#">MISA (.xlsx)</a>
+      </div>
+    </div>
+
+    <div class="wb-table-hint muted" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span>💡 {{ 'Mẹo: Bấm trực tiếp vào bất kỳ ô nào bên dưới để chỉnh sửa, sau đó bấm "Tính lại đối soát" trước khi xuất Excel.' if lang == 'vi' else 'Tip: Click any cell below to edit inline, then click "Re-Verify Edits" before exporting.' }}</span>
+      <button type="button" id="wbAddRowBtn" class="btn btn-outline btn-xs">+ {{ 'Thêm dòng' if lang == 'vi' else 'Add Row' }}</button>
+    </div>
+
+    <div class="table-scroll">
+      <table class="fin-table">
+        <thead>
+          <tr>
+            <th style="width:44px">#</th>
+            <th style="width:116px">{{ 'Ngày' if lang == 'vi' else 'Date' }}</th>
+            <th>{{ 'Nội dung giao dịch' if lang == 'vi' else 'Description' }}</th>
+            <th class="right" style="width:128px">{{ 'Thu (+)' if lang == 'vi' else 'Credit (+)' }}</th>
+            <th class="right" style="width:128px">{{ 'Chi (-)' if lang == 'vi' else 'Debit (-)' }}</th>
+            <th class="right" style="width:136px">{{ 'Số dư' if lang == 'vi' else 'Balance' }}</th>
+            <th style="width:155px">{{ 'Danh mục' if lang == 'vi' else 'Category' }}</th>
+            <th style="width:122px">{{ 'Đối soát' if lang == 'vi' else 'Check' }}</th>
+            <th style="width:42px"></th>
+          </tr>
+        </thead>
+        <tbody id="wbTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="wb-breakdown">
+      <h4>{{ 'Phân bổ dòng tiền theo danh mục kế toán' if lang == 'vi' else 'Cashflow Breakdown by Category' }}</h4>
+      <div id="wbCategoryBars" class="cat-grid"></div>
+    </div>
+  </section>
+</div>

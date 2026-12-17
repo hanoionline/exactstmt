@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title or brand }}</title>
+  <meta name="description" content="{{ meta_desc or 'Convert PDF bank statements to 100% mathematically balance-verified Excel, CSV, QuickBooks, Xero, and MISA spreadsheets in seconds.' }}" />
+  <meta name="robots" content="{{ robots_meta or 'index, follow' }}" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="canonical" href="{{ site_url }}{{ canonical_path or '/' }}" />
+  {% if hreflang_en %}
+    <link rel="alternate" hreflang="en" href="{{ site_url }}{{ hreflang_en }}" />
+    <link rel="alternate" hreflang="vi" href="{{ site_url }}{{ hreflang_vi }}" />
+    <link rel="alternate" hreflang="x-default" href="{{ site_url }}{{ hreflang_en }}" />
+  {% endif %}
+  <meta property="og:site_name" content="{{ brand }}" />
+  <meta property="og:title" content="{{ page_title or brand }}" />
+  <meta property="og:description" content="{{ meta_desc or '' }}" />
+  <meta property="og:type" content="{{ og_type or 'website' }}" />
+  <meta property="og:url" content="{{ site_url }}{{ canonical_path or '/' }}" />
+  <meta property="og:image" content="{{ site_url }}/static/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ page_title or brand }}" />
+  <meta name="twitter:description" content="{{ meta_desc or '' }}" />
+  <meta name="twitter:image" content="{{ site_url }}/static/og-card.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  {% block schema %}{% endblock %}
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ '/vi' if lang == 'vi' else '/' }}">
+        <img src="/static/favicon.svg" alt="{{ brand }}" class="brand-svg" width="34" height="34" />
+        <span class="brand-text">{{ brand }}<span class="brand-tld">.com</span></span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{{ '/vi' if lang == 'vi' else '/' }}">{{ t.nav_converter }}</a>
+        <a href="/banks?lang={{ lang }}">{{ t.nav_banks }}</a>
+        <a href="/guides?lang={{ lang }}">{{ t.nav_guides }}</a>
+        <a href="/security?lang={{ lang }}">{{ t.nav_security }}</a>
+        <a href="/pricing?lang={{ lang }}">{{ t.nav_pricing }}</a>
+        {% if user %}
+          <a href="/dashboard?lang={{ lang }}">{{ t.nav_dashboard }}</a>
+          {% if user.is_admin %}
+            <a href="/admin?lang={{ lang }}" class="nav-admin-link">{{ t.nav_admin }}</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switch">
+          <a href="{{ request.url.path }}?lang=en" class="{{ 'active' if lang == 'en' else '' }}">EN</a>
+          <a href="{{ request.url.path }}?lang=vi" class="{{ 'active' if lang == 'vi' else '' }}">VI</a>
+        </div>
+
+        <span class="quota-pill" id="navQuotaPill">
+          {% if user %}
+            <strong>{{ quota.remaining }}</strong> {{ 'trang' if lang == 'vi' else 'pages' }}
+          {% else %}
+            {{ 'Khách:' if lang == 'vi' else 'Guest:' }} <strong>{{ quota.remaining }}/{{ quota.limit }}</strong>
+          {% endif %}
+        </span>
+
+        {% if user %}
+          <button class="btn btn-outline btn-sm" id="navLogoutBtn">{{ t.nav_logout }}</button>
+        {% else %}
+          <a href="/login?lang={{ lang }}" class="btn btn-ghost btn-sm">{{ t.nav_login }}</a>
+          <a href="/register?lang={{ lang }}" class="btn btn-primary btn-sm">{{ t.nav_register }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:10px;">
+          <img src="/static/favicon.svg" alt="{{ brand }}" width="28" height="28" />
+          <span class="brand-text">{{ brand }}<span class="brand-tld">.com</span></span>
+        </div>
+        <p class="footer-note">{{ t.footer_privacy }}</p>
+        <div class="footer-badges">
+          <span class="f-badge">✓ 100% Math Check</span>
+          <span class="f-badge">🔒 15m Auto-Purge</span>
+        </div>
+      </div>
+      <div>
+        <h4>{{ 'Sản phẩm' if lang == 'vi' else 'Product' }}</h4>
+        <a href="{{ '/vi' if lang == 'vi' else '/' }}">{{ t.nav_converter }}</a>
+        <a href="/banks?lang={{ lang }}">{{ t.nav_banks }}</a>
+        <a href="/guides?lang={{ lang }}">{{ t.nav_guides }}</a>
+        <a href="/security?lang={{ lang }}">{{ t.nav_security }}</a>
+        <a href="/pricing?lang={{ lang }}">{{ t.nav_pricing }}</a>
+      </div>
+      <div>
+        <h4>{{ 'Ngân hàng phổ biến' if lang == 'vi' else 'Popular Converters' }}</h4>
+        <a href="/convert/vietcombank-pdf-sang-excel">Vietcombank PDF → Excel</a>
+        <a href="/convert/techcombank-pdf-sang-excel">Techcombank PDF → Excel</a>
+        <a href="/convert/chase-pdf-to-excel">Chase Bank PDF → Excel</a>
+        <a href="/convert/hsbc-pdf-to-excel">HSBC PDF → Excel</a>
+        <a href="/convert/dbs-pdf-to-excel">DBS Bank PDF → Excel</a>
+      </div>
+      <div>
+        <h4>{{ 'Tài nguyên SEO & API' if lang == 'vi' else 'Resources & API' }}</h4>
+        <a href="/guides/why-smallpdf-breaks-bank-statements?lang={{ lang }}">{{ 'Tại sao tool thường vỡ bảng?' if lang == 'vi' else 'Why Generic PDF Tools Fail' }}</a>
+        <a href="/guides/convert-vietcombank-techcombank-pdf-to-misa?lang={{ lang }}">{{ 'Xuất sao kê sang MISA' if lang == 'vi' else 'Vietnam Banks to MISA' }}</a>
+        <a href="/sitemap.xml">XML Sitemap</a>
+        <span class="footer-meta">REST API v1 (Bearer Key)</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const logoutBtn = document.getElementById("navLogoutBtn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", async () => {
+        await fetch("/api/auth/logout", { method: "POST" });
+        window.location.href = "/";
+      });
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
